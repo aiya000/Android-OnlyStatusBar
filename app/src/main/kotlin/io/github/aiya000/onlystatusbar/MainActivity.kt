@@ -1,6 +1,7 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 class MainActivity : ComponentActivity() {
 
     private var serviceEnabled by mutableStateOf(false)
+    private var brightnessWritable by mutableStateOf(false)
     private var settings by mutableStateOf(HotZoneSettings())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,9 +26,10 @@ class MainActivity : ComponentActivity() {
         settings = readSettings()
 
         setContent {
-            MaterialTheme(colorScheme = OnlyScreenshotColorScheme) {
+            MaterialTheme(colorScheme = OnlyStatusBarColorScheme) {
                 SettingsScreen(
                     serviceEnabled = serviceEnabled,
+                    brightnessWritable = brightnessWritable,
                     settings = settings,
                     onSettingsChanged = {
                         settings = it
@@ -36,6 +39,11 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibilitySettings = {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     },
+                    onOpenWriteSettings = {
+                        startActivity(
+                            Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName")),
+                        )
+                    },
                 )
             }
         }
@@ -43,7 +51,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Coming back from the system settings is the only way this can have changed.
+        // Coming back from the system settings is the only way these can have changed.
         serviceEnabled = isShotServiceEnabled()
+        brightnessWritable = canWriteBrightness()
     }
 }

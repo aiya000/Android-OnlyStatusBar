@@ -1,10 +1,10 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
 /** The settings screen is the only thing that is ever drawn, so one dark scheme is enough. */
-val OnlyScreenshotColorScheme = darkColorScheme(
+val OnlyStatusBarColorScheme = darkColorScheme(
     primary = Color(0xFF9FA8DA),
     onPrimary = Color(0xFF1A1A24),
     surface = Color(0xFF16161F),

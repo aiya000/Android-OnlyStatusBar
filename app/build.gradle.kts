@@ -14,11 +14,11 @@ val releaseKeyAlias = findProperty("AIYA000_KEY_ALIAS") as String?
 val releaseKeyPassword = findProperty("AIYA000_KEY_PASSWORD") as String?
 
 android {
-    namespace = "io.github.aiya000.onlyscreenshot"
+    namespace = "io.github.aiya000.onlystatusbar"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.aiya000.onlyscreenshot"
+        applicationId = "io.github.aiya000.onlystatusbar"
 
         // AccessibilityService.takeScreenshot() and its canTakeScreenshot attribute are
         // API 30, and so is WindowManager.getCurrentWindowMetrics(). The app is nothing

@@ -1,6 +1,6 @@
 ---
 name: debug-build
-description: Build the debug APK of this OnlyScreenshot app with gradle. Use when the user asks for a debug build, or before installing a debug build with the `debug-install` skill.
+description: Build the debug APK of this OnlyStatusBar app with gradle. Use when the user asks for a debug build, or before installing a debug build with the `debug-install` skill.
 ---
 
 # debug-build
@@ -43,8 +43,8 @@ Build the debug APK. The project has no product flavors, so there is a single de
 
 ## Notes
 
-- The debug variant's application id is `io.github.aiya000.onlyscreenshot.debug` (`applicationIdSuffix`),
+- The debug variant's application id is `io.github.aiya000.onlystatusbar.debug` (`applicationIdSuffix`),
   so it installs side by side with the release build. `src/debug/res` overrides the launcher icon background
-  with orange and the label with `OnlyScreenshot debug`, which is how the two are told apart -- **including in
+  with orange and the label with `OnlyStatusBar debug`, which is how the two are told apart -- **including in
   the accessibility settings**, where both services would otherwise be called the same thing
 - Do not install automatically. Installing is the `debug-install` skill, run it only when the user asks

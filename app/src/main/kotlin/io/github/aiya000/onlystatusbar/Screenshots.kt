@@ -1,4 +1,4 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import android.content.ContentValues
 import android.content.Context

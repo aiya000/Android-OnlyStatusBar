@@ -1,6 +1,6 @@
 ---
 name: debug-install
-description: Install the built debug APK of this OnlyScreenshot app on the connected device with adb. Use when the user asks to install or deploy the debug build; build it first with the `debug-build` skill if needed.
+description: Install the built debug APK of this OnlyStatusBar app on the connected device with adb. Use when the user asks to install or deploy the debug build; build it first with the `debug-build` skill if needed.
 ---
 
 # debug-install
@@ -47,9 +47,9 @@ The app does nothing at all until its accessibility service is enabled, and **on
 there is no adb command for it that works without root, and `settings put secure enabled_accessibility_services`
 needs WRITE_SECURE_SETTINGS. Tell the user to:
 
-1. Open the app and press ユーザー補助の設定を開く (or 設定 → ユーザー補助 → OnlyScreenshot debug)
+1. Open the app and press ユーザー補助の設定を開く (or 設定 → ユーザー補助 → OnlyStatusBar debug)
 2. If the app is **not listed, or the toggle is greyed out**, this is Android's restricted-setting block on
-   sideloaded apps: 設定 → アプリ → OnlyScreenshot debug → ⋮ → 制限付き設定を許可, then enable it again
+   sideloaded apps: 設定 → アプリ → OnlyStatusBar debug → ⋮ → 制限付き設定を許可, then enable it again
 
 To check whether it is on:
 
@@ -60,7 +60,7 @@ adb shell settings get secure enabled_accessibility_services
 ## Notes
 
 - To launch the settings screen:
-  `adb shell am start -n io.github.aiya000.onlyscreenshot.debug/io.github.aiya000.onlyscreenshot.MainActivity`
+  `adb shell am start -n io.github.aiya000.onlystatusbar.debug/io.github.aiya000.onlystatusbar.MainActivity`
   -- the application id carries the `.debug` suffix, the activity class does not
 - The hot zone sits over the status bar, so a screenshot taken with `adb exec-out screencap` shows it only when
   領域を表示する is on

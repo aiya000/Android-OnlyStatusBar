@@ -1,4 +1,4 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import android.accessibilityservice.AccessibilityService
 import android.content.SharedPreferences
@@ -15,8 +15,9 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
- * The app itself: a transparent strip over the middle of the status bar, and a screenshot
- * whenever it is long pressed.
+ * The app itself: a transparent strip over the middle of the status bar, a screenshot
+ * whenever it is long pressed, and, when switched on, a brightness slider when it is swiped
+ * sideways.
  *
  * It is an accessibility service for two reasons that no other kind of component can
  * offer. `TYPE_ACCESSIBILITY_OVERLAY` is the only window type that is laid out *above*
@@ -36,6 +37,9 @@ class ShotService : AccessibilityService() {
     private var settings = HotZoneSettings()
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** The brightness level when the current drag started; the drag moves it relative to this. */
+    private var brightnessAtDragStart = 0f
 
     /** Screenshots are taken onto this thread, so that the PNG is written off the main one. */
     private val screenshotExecutor = Executors.newSingleThreadExecutor()
@@ -84,6 +88,8 @@ class ShotService : AccessibilityService() {
             context = this,
             onLongPress = ::capture,
             onSwipeDown = { performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS) },
+            onBrightnessDragStart = ::startBrightnessDrag,
+            onBrightnessDrag = { writeBrightnessLevel(brightnessAtDragStart + it) },
         )
         view.applySettings(settings)
         windowManager.addView(view, hotZoneLayoutParams())
@@ -127,7 +133,7 @@ class ShotService : AccessibilityService() {
             // window has to be allowed into it.
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            title = "OnlyScreenshot hot zone"
+            title = "OnlyStatusBar hot zone"
         }
     }
 
@@ -144,6 +150,17 @@ class ShotService : AccessibilityService() {
         val id = resources.getIdentifier("status_bar_height", "dimen", "android")
         if (id > 0) return resources.getDimensionPixelSize(id)
         return (24 * resources.displayMetrics.density).toInt()
+    }
+
+    // ---- the brightness ----
+
+    private fun startBrightnessDrag() {
+        if (!canWriteBrightness()) {
+            toast(getString(R.string.brightness_permission_missing))
+            return
+        }
+        disableAdaptiveBrightness()
+        brightnessAtDragStart = readBrightnessLevel()
     }
 
     // ---- the screenshot ----

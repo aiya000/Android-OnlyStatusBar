@@ -1,4 +1,4 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import android.content.ComponentName
 import android.content.Context
@@ -16,6 +16,9 @@ private const val MoveToleranceDpKey = "move_tolerance_dp"
 private const val ShowZoneKey = "show_zone"
 private const val SwipeDownOpensShadeKey = "swipe_down_opens_shade"
 private const val CaptureModeKey = "capture_mode"
+private const val SwipeAdjustsBrightnessKey = "swipe_adjusts_brightness"
+private const val SwipeRightBrightensKey = "swipe_right_brightens"
+private const val BrightnessSwipeAngleKey = "brightness_swipe_angle"
 
 /** How the screenshot itself is taken once the long press has been recognised. */
 enum class CaptureMode {
@@ -38,6 +41,12 @@ enum class CaptureMode {
  * [moveToleranceDp] is how far the finger may slide before the touch stops being a long
  * press. A finger held still on a strip this thin is never quite still, so the system's
  * own touch slop -- meant for a finger on its way somewhere -- gives up too readily.
+ *
+ * [swipeAdjustsBrightness] turns a sideways drag on the zone into a brightness slider, and
+ * [swipeRightBrightens] says which way is up. It is off by default: it needs the user to
+ * grant `WRITE_SETTINGS` by hand, and it takes adaptive brightness off when it is used.
+ * [brightnessSwipeAngle] is how steep, in degrees from the horizontal, a drag may be and
+ * still count as one; anything steeper and downward is left to the notification panel.
  */
 data class HotZoneSettings(
     val widthPercent: Int = 30,
@@ -49,6 +58,9 @@ data class HotZoneSettings(
     val showZone: Boolean = false,
     val swipeDownOpensShade: Boolean = true,
     val captureMode: CaptureMode = CaptureMode.System,
+    val swipeAdjustsBrightness: Boolean = false,
+    val swipeRightBrightens: Boolean = true,
+    val brightnessSwipeAngle: Int = 45,
 )
 
 val WidthPercentRange = 5..100
@@ -57,6 +69,7 @@ val OffsetPercentRange = -50..50
 val TopOffsetPercentRange = 0..300
 val LongPressMillisRange = 200..1500
 val MoveToleranceDpRange = 2..64
+val BrightnessSwipeAngleRange = 10..80
 
 fun Context.readSettings(): HotZoneSettings {
     val preferences = settingsPreferences()
@@ -73,6 +86,9 @@ fun Context.readSettings(): HotZoneSettings {
         captureMode = runCatching {
             CaptureMode.valueOf(preferences.getString(CaptureModeKey, null) ?: defaults.captureMode.name)
         }.getOrDefault(defaults.captureMode),
+        swipeAdjustsBrightness = preferences.getBoolean(SwipeAdjustsBrightnessKey, defaults.swipeAdjustsBrightness),
+        swipeRightBrightens = preferences.getBoolean(SwipeRightBrightensKey, defaults.swipeRightBrightens),
+        brightnessSwipeAngle = preferences.getInt(BrightnessSwipeAngleKey, defaults.brightnessSwipeAngle),
     )
 }
 
@@ -87,6 +103,9 @@ fun Context.writeSettings(settings: HotZoneSettings) {
         putBoolean(ShowZoneKey, settings.showZone)
         putBoolean(SwipeDownOpensShadeKey, settings.swipeDownOpensShade)
         putString(CaptureModeKey, settings.captureMode.name)
+        putBoolean(SwipeAdjustsBrightnessKey, settings.swipeAdjustsBrightness)
+        putBoolean(SwipeRightBrightensKey, settings.swipeRightBrightens)
+        putInt(BrightnessSwipeAngleKey, settings.brightnessSwipeAngle)
     }
 }
 

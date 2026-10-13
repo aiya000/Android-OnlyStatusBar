@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OnlyScreenshot</string>
+    <string name="app_name">OnlyStatusBar</string>
 
-    <string name="service_label">OnlyScreenshot</string>
-    <string name="service_summary">ステータスバーの長押しでスクリーンショットを撮ります。</string>
-    <string name="service_description">ステータスバーの一部に透明な領域を置き、そこが長押しされたときにスクリーンショットを撮ります。画面の内容の読み取りや、入力内容の取得は行いません。</string>
+    <string name="service_label">OnlyStatusBar</string>
+    <string name="service_summary">ステータスバーの長押しでスクリーンショットを撮り、左右のスワイプで画面の明るさを変えます。</string>
+    <string name="service_description">ステータスバーの一部に透明な領域を置き、そこが長押しされたときにスクリーンショットを撮り、左右にスワイプされたときに画面の明るさを変えます。画面の内容の読み取りや、入力内容の取得は行いません。</string>
 
     <string name="status_enabled">サービスは有効です。</string>
-    <string name="status_disabled">サービスが無効です。ユーザー補助の設定から OnlyScreenshot を有効にしてください。</string>
+    <string name="status_disabled">サービスが無効です。ユーザー補助の設定から OnlyStatusBar を有効にしてください。</string>
     <string name="open_accessibility_settings">ユーザー補助の設定を開く</string>
     <string name="sideload_hint">一覧に表示されない場合は、アプリ情報のメニューから「制限付き設定を許可」を実行してください。</string>
 
-    <string name="section_zone">長押しする領域</string>
+    <string name="section_zone">領域</string>
     <string name="zone_width">幅（画面幅に対する割合）</string>
     <string name="zone_height">高さ（ステータスバーの高さに対する割合）</string>
     <string name="zone_offset">左右の位置（中央からのずれ）</string>
@@ -22,11 +22,22 @@
     <string name="millis_value">%1$d ms</string>
     <string name="dp_value">%1$d dp</string>
 
-    <string name="section_behavior">動作</string>
+    <string name="section_screenshot">スクリーンショット</string>
+    <string name="section_brightness">明るさスワイプ</string>
     <string name="show_zone">領域を表示する</string>
     <string name="show_zone_description">位置合わせのあいだだけ、領域を半透明の色で塗ります。</string>
     <string name="swipe_down_opens_shade">下方向のスワイプで通知を開く</string>
     <string name="swipe_down_opens_shade_description">領域はタッチを横取りするため、そのままでは通知を引き下ろせません。代わりにこのアプリが通知パネルを開きます。</string>
+    <string name="swipe_adjusts_brightness">左右のスワイプで画面の明るさを変える</string>
+    <string name="swipe_adjusts_brightness_description">領域を横になぞると明るさが変わります。使うと明るさの自動調節はオフになります。</string>
+    <string name="swipe_right_brightens">右へのスワイプで明るくする</string>
+    <string name="swipe_right_brightens_description">オフにすると、左へのスワイプで明るくなります。</string>
+    <string name="brightness_swipe_angle">明るさスワイプとみなす傾き（水平からの角度）</string>
+    <string name="brightness_swipe_angle_description">大きくすると斜めのスワイプも明るさの調整になり、通知パネルは開きにくくなります。</string>
+    <string name="degree_value">%1$d°</string>
+    <string name="brightness_permission_needed">明るさを変えるには「システム設定の変更」の許可が必要です。</string>
+    <string name="open_write_settings">システム設定の変更を許可する</string>
+    <string name="brightness_permission_missing">明るさを変更する許可がありません。</string>
     <string name="capture_mode">スクリーンショットの撮り方</string>
     <string name="capture_mode_system">システム標準（プレビューが出ます）</string>
     <string name="capture_mode_silent">自分で保存（プレビューを出しません）</string>

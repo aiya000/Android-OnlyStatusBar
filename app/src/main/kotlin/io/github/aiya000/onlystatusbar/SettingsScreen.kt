@@ -1,4 +1,4 @@
-package io.github.aiya000.onlyscreenshot
+package io.github.aiya000.onlystatusbar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,9 +31,11 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(
     serviceEnabled: Boolean,
+    brightnessWritable: Boolean,
     settings: HotZoneSettings,
     onSettingsChanged: (HotZoneSettings) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
+    onOpenWriteSettings: () -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -74,6 +76,21 @@ fun SettingsScreen(
                     range = TopOffsetPercentRange,
                     onValueChange = { onSettingsChanged(settings.copy(topOffsetPercent = it)) },
                 )
+                SwitchRow(
+                    label = stringResource(R.string.show_zone),
+                    description = stringResource(R.string.show_zone_description),
+                    checked = settings.showZone,
+                    onCheckedChange = { onSettingsChanged(settings.copy(showZone = it)) },
+                )
+                SwitchRow(
+                    label = stringResource(R.string.swipe_down_opens_shade),
+                    description = stringResource(R.string.swipe_down_opens_shade_description),
+                    checked = settings.swipeDownOpensShade,
+                    onCheckedChange = { onSettingsChanged(settings.copy(swipeDownOpensShade = it)) },
+                )
+            }
+
+            Section(stringResource(R.string.section_screenshot)) {
                 IntSlider(
                     label = stringResource(R.string.long_press_duration),
                     valueText = stringResource(R.string.millis_value, settings.longPressMillis),
@@ -89,21 +106,6 @@ fun SettingsScreen(
                     range = MoveToleranceDpRange,
                     step = 1,
                     onValueChange = { onSettingsChanged(settings.copy(moveToleranceDp = it)) },
-                )
-            }
-
-            Section(stringResource(R.string.section_behavior)) {
-                SwitchRow(
-                    label = stringResource(R.string.show_zone),
-                    description = stringResource(R.string.show_zone_description),
-                    checked = settings.showZone,
-                    onCheckedChange = { onSettingsChanged(settings.copy(showZone = it)) },
-                )
-                SwitchRow(
-                    label = stringResource(R.string.swipe_down_opens_shade),
-                    description = stringResource(R.string.swipe_down_opens_shade_description),
-                    checked = settings.swipeDownOpensShade,
-                    onCheckedChange = { onSettingsChanged(settings.copy(swipeDownOpensShade = it)) },
                 )
 
                 Spacer(Modifier.height(4.dp))
@@ -123,6 +125,46 @@ fun SettingsScreen(
                         onSelect = { onSettingsChanged(settings.copy(captureMode = CaptureMode.Silent)) },
                     )
                 }
+            }
+
+            Section(stringResource(R.string.section_brightness)) {
+                SwitchRow(
+                    label = stringResource(R.string.swipe_adjusts_brightness),
+                    description = stringResource(R.string.swipe_adjusts_brightness_description),
+                    checked = settings.swipeAdjustsBrightness,
+                    onCheckedChange = { onSettingsChanged(settings.copy(swipeAdjustsBrightness = it)) },
+                )
+                if (settings.swipeAdjustsBrightness && !brightnessWritable) {
+                    Text(
+                        text = stringResource(R.string.brightness_permission_needed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Button(onClick = onOpenWriteSettings, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.open_write_settings))
+                    }
+                }
+                SwitchRow(
+                    label = stringResource(R.string.swipe_right_brightens),
+                    description = stringResource(R.string.swipe_right_brightens_description),
+                    checked = settings.swipeRightBrightens,
+                    enabled = settings.swipeAdjustsBrightness,
+                    onCheckedChange = { onSettingsChanged(settings.copy(swipeRightBrightens = it)) },
+                )
+                IntSlider(
+                    label = stringResource(R.string.brightness_swipe_angle),
+                    valueText = stringResource(R.string.degree_value, settings.brightnessSwipeAngle),
+                    value = settings.brightnessSwipeAngle,
+                    range = BrightnessSwipeAngleRange,
+                    step = 5,
+                    enabled = settings.swipeAdjustsBrightness,
+                    onValueChange = { onSettingsChanged(settings.copy(brightnessSwipeAngle = it)) },
+                )
+                Text(
+                    text = stringResource(R.string.brightness_swipe_angle_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -195,6 +237,7 @@ private fun IntSlider(
     range: IntRange,
     step: Int,
     onValueChange: (Int) -> Unit,
+    enabled: Boolean = true,
 ) {
     Column {
         Row(
@@ -211,6 +254,7 @@ private fun IntSlider(
                 onValueChange(stepped.coerceIn(range.first, range.last))
             },
             valueRange = range.first.toFloat()..range.last.toFloat(),
+            enabled = enabled,
         )
     }
 }
@@ -221,6 +265,7 @@ private fun SwitchRow(
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -235,7 +280,7 @@ private fun SwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 

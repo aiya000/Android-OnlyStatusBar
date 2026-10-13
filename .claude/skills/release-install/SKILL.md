@@ -1,6 +1,6 @@
 ---
 name: release-install
-description: Install the signed release APK of this OnlyScreenshot app on the connected device with adb. Use when the user asks to install or deploy the production / release build; build it first with the `release-build` skill if needed.
+description: Install the signed release APK of this OnlyStatusBar app on the connected device with adb. Use when the user asks to install or deploy the production / release build; build it first with the `release-build` skill if needed.
 ---
 
 # release-install
@@ -38,7 +38,7 @@ Install the signed release APK on the device connected via adb.
    install again. Do not uninstall pre-emptively -- it also clears the app's data:
 
     ```bash
-    adb uninstall io.github.aiya000.onlyscreenshot
+    adb uninstall io.github.aiya000.onlystatusbar
     adb install app/build/outputs/apk/release/app-release.apk
     ```
 
@@ -46,8 +46,8 @@ Install the signed release APK on the device connected via adb.
 
 ## Notes
 
-- Debug and release have different application ids -- `io.github.aiya000.onlyscreenshot.debug` and
-  `io.github.aiya000.onlyscreenshot` (`applicationIdSuffix` in `app/build.gradle.kts`) -- so both are
+- Debug and release have different application ids -- `io.github.aiya000.onlystatusbar.debug` and
+  `io.github.aiya000.onlystatusbar` (`applicationIdSuffix` in `app/build.gradle.kts`) -- so both are
   installed at once and this never touches the debug build
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the installed copy was signed with a different key -- an
   earlier unsigned build, or a build made before the personal key was configured. The fix is the uninstall
