@@ -21,12 +21,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsScreen(
@@ -89,6 +97,8 @@ fun SettingsScreen(
                     onCheckedChange = { onSettingsChanged(settings.copy(swipeDownOpensShade = it)) },
                 )
             }
+
+            LandscapeSection(settings = settings, onSettingsChanged = onSettingsChanged)
 
             Section(stringResource(R.string.section_screenshot)) {
                 IntSlider(
@@ -164,6 +174,63 @@ fun SettingsScreen(
                     text = stringResource(R.string.brightness_swipe_angle_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LandscapeSection(settings: HotZoneSettings, onSettingsChanged: (HotZoneSettings) -> Unit) {
+    val context = LocalContext.current
+    var picking by remember { mutableStateOf(false) }
+
+    Section(stringResource(R.string.section_landscape)) {
+        SwitchRow(
+            label = stringResource(R.string.keep_place_in_landscape),
+            description = stringResource(R.string.keep_place_in_landscape_description),
+            checked = settings.keepPlaceInLandscape,
+            onCheckedChange = { onSettingsChanged(settings.copy(keepPlaceInLandscape = it)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.landscape_only_in_apps),
+            description = stringResource(R.string.landscape_only_in_apps_description),
+            checked = settings.landscapeOnlyInApps,
+            enabled = settings.keepPlaceInLandscape,
+            onCheckedChange = { onSettingsChanged(settings.copy(landscapeOnlyInApps = it)) },
+        )
+        if (settings.keepPlaceInLandscape && settings.landscapeOnlyInApps) {
+            // Null until loaded.
+            val apps by produceState<List<LaunchableApp>?>(null) {
+                value = withContext(Dispatchers.IO) { context.launchableApps() }
+            }
+            val labels = apps.orEmpty().associate { it.packageName to it.label }
+            Text(
+                text = if (settings.landscapeApps.isEmpty()) {
+                    stringResource(R.string.no_apps_chosen)
+                } else {
+                    settings.landscapeApps.map { labels[it] ?: it }.sorted().joinToString("、")
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (settings.landscapeApps.isEmpty()) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            Button(
+                onClick = { picking = true },
+                enabled = apps != null,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.choose_apps))
+            }
+            if (picking) {
+                AppPickerDialog(
+                    apps = apps.orEmpty(),
+                    selected = settings.landscapeApps,
+                    onSelectedChange = { onSettingsChanged(settings.copy(landscapeApps = it)) },
+                    onDismiss = { picking = false },
                 )
             }
         }

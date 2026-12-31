@@ -22,6 +22,8 @@ private const val HighlightColor = 0x555C6BC0
  * A sideways drag, when it is switched on, becomes a brightness slider: [onBrightnessDragStart]
  * once it is recognised, then [onBrightnessDrag] with how far the finger has gone since, as
  * a signed fraction of the screen width where positive means brighter.
+ *
+ * On a side [edge] everything is turned along with the zone: "sideways" is along the strip.
  */
 @SuppressLint("ViewConstructor")
 class HotZoneView(
@@ -31,6 +33,9 @@ class HotZoneView(
     private val onBrightnessDragStart: () -> Unit,
     private val onBrightnessDrag: (Float) -> Unit,
 ) : View(context) {
+
+    /** The edge of the screen the zone lies along. */
+    var edge = ZoneEdge.Top
 
     private var longPressMillis = HotZoneSettings().longPressMillis.toLong()
     private var swipeDownEnabled = true
@@ -47,8 +52,8 @@ class HotZoneView(
      */
     private var moveTolerancePx = dpToPx(HotZoneSettings().moveToleranceDp)
 
-    private var downX = 0f
-    private var downY = 0f
+    private var downAlong = 0f
+    private var downInward = 0f
 
     /** Set once the gesture has been decided, so that a single touch fires at most one action. */
     private var decided = false
@@ -57,7 +62,7 @@ class HotZoneView(
     private var adjustingBrightness = false
 
     /** Where the brightness drag was recognised, so that the slip before it does not count. */
-    private var brightnessStartX = 0f
+    private var brightnessStartAlong = 0f
 
     private val longPress = Runnable {
         decided = true
@@ -77,10 +82,22 @@ class HotZoneView(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // The touch as portrait would have it: rightwards along the strip, and away from
+        // the edge of the screen.
+        val along = when (edge) {
+            ZoneEdge.Top -> event.x
+            ZoneEdge.Left -> -event.y
+            ZoneEdge.Right -> event.y
+        }
+        val inward = when (edge) {
+            ZoneEdge.Top -> event.y
+            ZoneEdge.Left -> event.x
+            ZoneEdge.Right -> -event.x
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
+                downAlong = along
+                downInward = inward
                 decided = false
                 adjustingBrightness = false
                 postDelayed(longPress, longPressMillis)
@@ -89,13 +106,15 @@ class HotZoneView(
 
             MotionEvent.ACTION_MOVE -> {
                 if (adjustingBrightness) {
-                    val moved = (event.x - brightnessStartX) / resources.displayMetrics.widthPixels
+                    val metrics = resources.displayMetrics
+                    val range = if (edge == ZoneEdge.Top) metrics.widthPixels else metrics.heightPixels
+                    val moved = (along - brightnessStartAlong) / range
                     onBrightnessDrag(if (swipeRightBrightens) moved else -moved)
                     return true
                 }
                 if (decided) return true
-                val dx = event.x - downX
-                val dy = event.y - downY
+                val dx = along - downAlong
+                val dy = inward - downInward
                 // With the brightness drag on, the line between it and a pull on the panel
                 // is the angle the user chose rather than the diagonal.
                 val sideways = if (brightnessEnabled) abs(dy) <= abs(dx) * brightnessSlope else abs(dy) <= abs(dx)
@@ -104,13 +123,14 @@ class HotZoneView(
                     // status bar, so open the panel outright.
                     removeCallbacks(longPress)
                     decided = true
-                    if (swipeDownEnabled) onSwipeDown()
+                    // From a side edge it was no pull on the panel, but the back gesture.
+                    if (swipeDownEnabled && edge == ZoneEdge.Top) onSwipeDown()
                 } else if (brightnessEnabled && abs(dx) > moveTolerancePx && sideways) {
                     // A sideways drag. From here on the finger is a brightness slider.
                     removeCallbacks(longPress)
                     decided = true
                     adjustingBrightness = true
-                    brightnessStartX = event.x
+                    brightnessStartAlong = along
                     onBrightnessDragStart()
                 } else if (abs(dx) > moveTolerancePx || abs(dy) > moveTolerancePx) {
                     // Moved off in some other direction; this is not a long press any more.

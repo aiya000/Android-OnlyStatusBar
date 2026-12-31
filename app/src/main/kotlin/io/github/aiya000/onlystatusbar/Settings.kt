@@ -19,6 +19,9 @@ private const val CaptureModeKey = "capture_mode"
 private const val SwipeAdjustsBrightnessKey = "swipe_adjusts_brightness"
 private const val SwipeRightBrightensKey = "swipe_right_brightens"
 private const val BrightnessSwipeAngleKey = "brightness_swipe_angle"
+private const val KeepPlaceInLandscapeKey = "keep_place_in_landscape"
+private const val LandscapeOnlyInAppsKey = "landscape_only_in_apps"
+private const val LandscapeAppsKey = "landscape_apps"
 
 /** How the screenshot itself is taken once the long press has been recognised. */
 enum class CaptureMode {
@@ -47,6 +50,11 @@ enum class CaptureMode {
  * grant `WRITE_SETTINGS` by hand, and it takes adaptive brightness off when it is used.
  * [brightnessSwipeAngle] is how steep, in degrees from the horizontal, a drag may be and
  * still count as one; anything steeper and downward is left to the notification panel.
+ *
+ * [keepPlaceInLandscape] leaves the zone at the place on the device it has in portrait --
+ * next to the camera, on most -- when the screen is turned to landscape, rather than moving
+ * it to the edge that is now at the top. With [landscapeOnlyInApps] it does so only while
+ * one of [landscapeApps], by package name, is in front.
  */
 data class HotZoneSettings(
     val widthPercent: Int = 30,
@@ -61,6 +69,9 @@ data class HotZoneSettings(
     val swipeAdjustsBrightness: Boolean = false,
     val swipeRightBrightens: Boolean = true,
     val brightnessSwipeAngle: Int = 45,
+    val keepPlaceInLandscape: Boolean = false,
+    val landscapeOnlyInApps: Boolean = false,
+    val landscapeApps: Set<String> = emptySet(),
 )
 
 val WidthPercentRange = 5..100
@@ -89,6 +100,10 @@ fun Context.readSettings(): HotZoneSettings {
         swipeAdjustsBrightness = preferences.getBoolean(SwipeAdjustsBrightnessKey, defaults.swipeAdjustsBrightness),
         swipeRightBrightens = preferences.getBoolean(SwipeRightBrightensKey, defaults.swipeRightBrightens),
         brightnessSwipeAngle = preferences.getInt(BrightnessSwipeAngleKey, defaults.brightnessSwipeAngle),
+        keepPlaceInLandscape = preferences.getBoolean(KeepPlaceInLandscapeKey, defaults.keepPlaceInLandscape),
+        landscapeOnlyInApps = preferences.getBoolean(LandscapeOnlyInAppsKey, defaults.landscapeOnlyInApps),
+        // Copied, because the set the preferences hand out is their own.
+        landscapeApps = preferences.getStringSet(LandscapeAppsKey, null)?.toSet() ?: defaults.landscapeApps,
     )
 }
 
@@ -106,6 +121,9 @@ fun Context.writeSettings(settings: HotZoneSettings) {
         putBoolean(SwipeAdjustsBrightnessKey, settings.swipeAdjustsBrightness)
         putBoolean(SwipeRightBrightensKey, settings.swipeRightBrightens)
         putInt(BrightnessSwipeAngleKey, settings.brightnessSwipeAngle)
+        putBoolean(KeepPlaceInLandscapeKey, settings.keepPlaceInLandscape)
+        putBoolean(LandscapeOnlyInAppsKey, settings.landscapeOnlyInApps)
+        putStringSet(LandscapeAppsKey, settings.landscapeApps)
     }
 }
 
