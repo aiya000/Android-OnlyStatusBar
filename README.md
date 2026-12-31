@@ -139,7 +139,7 @@ app/src/main/kotlin/io/github/aiya000/onlystatusbar/
 ├── Settings.kt         -- the zone's shape, kept in SharedPreferences
 ├── MainActivity.kt     -- the settings screen, and the way into the system settings
 ├── SettingsScreen.kt   -- the settings screen itself
-├── AppPicker.kt        -- the list of apps to choose from
+├── AppPickerScreen.kt  -- the grid of apps to choose from
 └── Theme.kt            -- colors
 ```
 

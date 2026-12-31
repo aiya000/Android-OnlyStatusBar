@@ -30,7 +30,11 @@
     <string name="landscape_only_in_apps_description">ほかのアプリでは、横向きのときの領域は画面の上端の中央になります。</string>
     <string name="choose_apps">アプリを選ぶ</string>
     <string name="no_apps_chosen">アプリが選ばれていないため、どのアプリでも有効になりません。</string>
-    <string name="close">閉じる</string>
+    <string name="chosen_count">%1$d 個選択中</string>
+    <string name="search_by_app_name">アプリ名で検索</string>
+    <string name="no_apps_found">見つかりませんでした。</string>
+    <string name="clear">消去</string>
+    <string name="back">戻る</string>
     <string name="section_brightness">明るさスワイプ</string>
     <string name="show_zone">領域を表示する</string>
     <string name="show_zone_description">位置合わせのあいだだけ、領域を半透明の色で塗ります。</string>
