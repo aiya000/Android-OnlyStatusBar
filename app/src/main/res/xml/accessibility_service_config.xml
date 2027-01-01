@@ -4,6 +4,9 @@
     be told what is on screen or what is typed. It only wants the two abilities it cannot
     get any other way, which are taking a screenshot and performing global actions (for
     the swipe that the hot zone would otherwise swallow).
+
+    The one exception is made at run time: while the landscape place is limited to chosen
+    apps, ShotService asks for typeWindowStateChanged to learn which app is in front.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityFeedbackType="feedbackGeneric"

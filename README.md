@@ -33,7 +33,20 @@ Two things this app needs can only be had one way.
 
 So the service is not there to watch anything. It declares no accessibility event types and no
 `canRetrieveWindowContent`, and it never reads the screen or what is typed into it. Its whole use of the
-privilege is the window and the shutter.
+privilege is the window and the shutter -- with one exception, which is off by default: while
+選んだアプリでのみ有効にする is on, it asks for `TYPE_WINDOW_STATE_CHANGED` and looks at the package and class
+names in it, to know which app is in front.
+
+## Landscape
+
+The zone follows the top of the screen, so in landscape it moves to the middle of a long edge, far from either
+thumb. With 横向きでも縦向きと同じ場所に置く on, it stays at the place on the device it has in portrait instead: on
+the short edge, around the camera on most phones, whichever way the device is turned.
+
+- The zone turns as a whole. A brightness swipe goes along the edge, and a swipe away from the edge does not
+  open the notification panel, because from there it is the back gesture
+- That part of the edge no longer reaches the app underneath. 選んだアプリでのみ有効にする limits it to the apps you
+  choose; in every other app the zone goes to the top of the screen as usual
 
 ## Brightness swipe
 
@@ -80,6 +93,13 @@ corner all move it -- so the zone is adjustable rather than guessed.
 | 領域を表示する | paints the zone translucent while you aim it. Turn it off afterwards, or it will be in the screenshots |
 | 下方向のスワイプで通知を開く | the borrowed touch, handed back |
 
+### 横向き
+
+| | |
+|---|---|
+| 横向きでも縦向きと同じ場所に置く | off by default. See [Landscape](#landscape) |
+| 選んだアプリでのみ有効にする | off by default. The apps are chosen from those with a launcher icon |
+
 ### スクリーンショット
 
 | | |
@@ -113,11 +133,13 @@ so aiming it with 領域を表示する on is a matter of dragging until the str
 app/src/main/kotlin/io/github/aiya000/onlystatusbar/
 ├── ShotService.kt      -- the accessibility service: the overlay window, the shutter and the brightness
 ├── HotZoneView.kt      -- the transparent strip, and what it makes of the finger
+├── ZonePlacement.kt    -- where the zone goes in landscape
 ├── Screenshots.kt      -- writing a silent screenshot to Pictures/Screenshots
 ├── Brightness.kt       -- reading and writing the system brightness
 ├── Settings.kt         -- the zone's shape, kept in SharedPreferences
 ├── MainActivity.kt     -- the settings screen, and the way into the system settings
 ├── SettingsScreen.kt   -- the settings screen itself
+├── AppPickerScreen.kt  -- the grid of apps to choose from
 └── Theme.kt            -- colors
 ```
 

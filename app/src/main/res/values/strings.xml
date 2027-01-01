@@ -4,7 +4,7 @@
 
     <string name="service_label">OnlyStatusBar</string>
     <string name="service_summary">ステータスバーの長押しでスクリーンショットを撮り、左右のスワイプで画面の明るさを変えます。</string>
-    <string name="service_description">ステータスバーの一部に透明な領域を置き、そこが長押しされたときにスクリーンショットを撮り、左右にスワイプされたときに画面の明るさを変えます。画面の内容の読み取りや、入力内容の取得は行いません。</string>
+    <string name="service_description">ステータスバーの一部に透明な領域を置き、そこが長押しされたときにスクリーンショットを撮り、左右にスワイプされたときに画面の明るさを変えます。画面の内容の読み取りや、入力内容の取得は行いません。「選んだアプリでのみ有効にする」をオンにしているあいだだけ、前面にあるアプリがどれかを確認します。</string>
 
     <string name="status_enabled">サービスは有効です。</string>
     <string name="status_disabled">サービスが無効です。ユーザー補助の設定から OnlyStatusBar を有効にしてください。</string>
@@ -23,6 +23,18 @@
     <string name="dp_value">%1$d dp</string>
 
     <string name="section_screenshot">スクリーンショット</string>
+    <string name="section_landscape">横向き</string>
+    <string name="keep_place_in_landscape">横向きでも縦向きと同じ場所に置く</string>
+    <string name="keep_place_in_landscape_description">画面を横にしても領域が画面の上端へ移らず、インカメラのある側に残ります。明るさスワイプは端に沿ってなぞる向きになり、スワイプで通知は開きません。</string>
+    <string name="landscape_only_in_apps">選んだアプリでのみ有効にする</string>
+    <string name="landscape_only_in_apps_description">ほかのアプリでは、横向きのときの領域は画面の上端の中央になります。</string>
+    <string name="choose_apps">アプリを選ぶ</string>
+    <string name="no_apps_chosen">アプリが選ばれていないため、どのアプリでも有効になりません。</string>
+    <string name="chosen_count">%1$d 個選択中</string>
+    <string name="search_by_app_name">アプリ名で検索</string>
+    <string name="no_apps_found">見つかりませんでした。</string>
+    <string name="clear">消去</string>
+    <string name="back">戻る</string>
     <string name="section_brightness">明るさスワイプ</string>
     <string name="show_zone">領域を表示する</string>
     <string name="show_zone_description">位置合わせのあいだだけ、領域を半透明の色で塗ります。</string>

@@ -1,5 +1,6 @@
 package io.github.aiya000.onlystatusbar
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -36,13 +36,16 @@ fun SettingsScreen(
     onSettingsChanged: (HotZoneSettings) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenWriteSettings: () -> Unit,
+    apps: List<LaunchableApp>?,
+    onChooseApps: () -> Unit,
+    scrollState: ScrollState,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -89,6 +92,13 @@ fun SettingsScreen(
                     onCheckedChange = { onSettingsChanged(settings.copy(swipeDownOpensShade = it)) },
                 )
             }
+
+            LandscapeSection(
+                settings = settings,
+                apps = apps,
+                onSettingsChanged = onSettingsChanged,
+                onChooseApps = onChooseApps,
+            )
 
             Section(stringResource(R.string.section_screenshot)) {
                 IntSlider(
@@ -165,6 +175,49 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LandscapeSection(
+    settings: HotZoneSettings,
+    apps: List<LaunchableApp>?,
+    onSettingsChanged: (HotZoneSettings) -> Unit,
+    onChooseApps: () -> Unit,
+) {
+    Section(stringResource(R.string.section_landscape)) {
+        SwitchRow(
+            label = stringResource(R.string.keep_place_in_landscape),
+            description = stringResource(R.string.keep_place_in_landscape_description),
+            checked = settings.keepPlaceInLandscape,
+            onCheckedChange = { onSettingsChanged(settings.copy(keepPlaceInLandscape = it)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.landscape_only_in_apps),
+            description = stringResource(R.string.landscape_only_in_apps_description),
+            checked = settings.landscapeOnlyInApps,
+            enabled = settings.keepPlaceInLandscape,
+            onCheckedChange = { onSettingsChanged(settings.copy(landscapeOnlyInApps = it)) },
+        )
+        if (settings.keepPlaceInLandscape && settings.landscapeOnlyInApps) {
+            val labels = apps.orEmpty().associate { it.packageName to it.label }
+            Text(
+                text = if (settings.landscapeApps.isEmpty()) {
+                    stringResource(R.string.no_apps_chosen)
+                } else {
+                    settings.landscapeApps.map { labels[it] ?: it }.sorted().joinToString("、")
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (settings.landscapeApps.isEmpty()) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            Button(onClick = onChooseApps, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.choose_apps))
             }
         }
     }
