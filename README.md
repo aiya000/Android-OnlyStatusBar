@@ -34,8 +34,8 @@ Two things this app needs can only be had one way.
 So the service is not there to watch anything. It declares no accessibility event types and no
 `canRetrieveWindowContent`, and it never reads the screen or what is typed into it. Its whole use of the
 privilege is the window and the shutter -- with one exception, which is off by default: while
-選んだアプリでのみ有効にする is on, it asks for `TYPE_WINDOW_STATE_CHANGED` and looks at the package name in it, to
-know which app is in front.
+選んだアプリでのみ有効にする is on, it asks for `TYPE_WINDOW_STATE_CHANGED` and looks at the package and class
+names in it, to know which app is in front.
 
 ## Landscape
 

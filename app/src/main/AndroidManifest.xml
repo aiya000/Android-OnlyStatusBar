@@ -10,11 +10,18 @@
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- To list the apps that the landscape place of the zone can be limited to. -->
+    <!--
+        To list the apps that the landscape place of the zone can be limited to, and to tell
+        their activities, and those of the home screen, from windows laid over an app.
+    -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
 

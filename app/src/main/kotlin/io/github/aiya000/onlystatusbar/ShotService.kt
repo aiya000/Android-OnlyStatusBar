@@ -2,6 +2,7 @@ package io.github.aiya000.onlystatusbar
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -11,7 +12,6 @@ import android.graphics.Point
 import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
@@ -110,7 +110,7 @@ class ShotService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         if (!limitsLandscapeToApps()) return
         val packageName = event.packageName?.toString() ?: return
-        if (packageName == foregroundPackage || isLaidOverApps(packageName)) return
+        if (packageName == foregroundPackage || !isAppInUse(packageName, event.className?.toString())) return
         foregroundPackage = packageName
         updateHotZoneLayout()
     }
@@ -124,7 +124,8 @@ class ShotService : AccessibilityService() {
 
     /**
      * Asks to be told when another window comes to the front, but only while a setting needs
-     * it. Of the event nothing but the package name is looked at.
+     * it. Of the event nothing but the names of the package and the
+     * window class are looked at.
      */
     private fun watchForegroundApp() {
         val watch = limitsLandscapeToApps()
@@ -136,11 +137,23 @@ class ShotService : AccessibilityService() {
         serviceInfo = info
     }
 
-    /** The notification panel, system dialogs and the keyboard cover an app without replacing it. */
-    private fun isLaidOverApps(packageName: String): Boolean {
-        if (packageName == "android" || packageName == "com.android.systemui") return true
-        val keyboard = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        return packageName == keyboard?.substringBefore('/')
+    /**
+     * Whether the window that came to the front means that its app is now the one in use.
+     *
+     * Plenty of windows come to the front without replacing the app below: the notification
+     * panel, the keyboard, a screenshot preview, the panels a phone lays over a game. So
+     * another app counts only when the window is one of its activities. A chosen app counts
+     * with any window, because nothing but that app can have opened it.
+     *
+     * An activity of an app outside the manifest's `queries` cannot be looked up, and does
+     * not count. Those are the apps with no launcher icon, which is mostly the same overlays.
+     */
+    private fun isAppInUse(packageName: String, className: String?): Boolean {
+        if (packageName in settings.landscapeApps) return true
+        if (className == null) return false
+        return runCatching {
+            packageManager.getActivityInfo(ComponentName(packageName, className), 0)
+        }.isSuccess
     }
 
     // ---- the hot zone ----
